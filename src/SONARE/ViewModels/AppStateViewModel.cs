@@ -54,7 +54,7 @@ public sealed record SettingsSnapshot(
 /// <summary>
 /// 全局应用状态与协议编排器（不修改 Protocol 与 BleService 任何协议逻辑，向上承接五页 UI 与第三阶段托盘/弹窗/持久化）。
 /// </summary>
-public sealed class AppStateViewModel : INotifyPropertyChanged
+public sealed partial class AppStateViewModel : INotifyPropertyChanged
 {
     private const byte VkMediaPlayPause = 0xB3;
     private const uint KeyeventfKeyup = 0x0002;
@@ -133,7 +133,7 @@ public sealed class AppStateViewModel : INotifyPropertyChanged
     // ── Page 03 Windows 联动增强状态（与第三阶段持久化 8 键完全一致） ──────────
     private bool _autoPlay;
     private bool _autoPause = true;
-    private int _defaultVolume = 54;
+    private int _defaultVolume = 0;
     private bool _showPopupOnConnect = true;
     private bool _autoReconnect = false;
     private int _lowBatteryThreshold = 30;
@@ -274,6 +274,7 @@ public sealed class AppStateViewModel : INotifyPropertyChanged
         {
             if (SetField(ref _connectionState, value))
             {
+                ResetSession();
                 _cinema = _bgm = null;
                 CanBgm = CanCinema = false;
                 ClearBass = null;
@@ -300,7 +301,7 @@ public sealed class AppStateViewModel : INotifyPropertyChanged
     {
         BleConnectionState.Connected => "断开连接",
         BleConnectionState.Connecting => "连接中...",
-        BleConnectionState.Reconnecting => "重连中...",
+        BleConnectionState.Reconnecting => "取消重连",
         _ => _isConnectingUi ? "连接中..." : "连接",
     };
 
@@ -352,6 +353,7 @@ public sealed class AppStateViewModel : INotifyPropertyChanged
         if (!IsConnected || ClearBass is null) return;
         ClearBass = Math.Clamp(value, -10, 10);
         Send(Table1.BuildSetClearBass(ClearBass.Value));
+        Verify("低音", Table1.BuildGetEqEbbParam(EqEbbInquiredType.Ebb));
     }
 
     public int EqBandCount => _eqBandCount;
@@ -470,6 +472,8 @@ public sealed class AppStateViewModel : INotifyPropertyChanged
             if (SetField(ref _autoReconnect, value))
             {
                 _ble.AutoReconnect = value;
+                if (!value && ConnectionState == BleConnectionState.Reconnecting)
+                    _ = _ble.DisconnectAsync();
                 RaiseSettingsChanged();
             }
         }
@@ -523,8 +527,8 @@ public sealed class AppStateViewModel : INotifyPropertyChanged
             : BleService.NormalizeDisplayName(snapshot.LastName);
         CurrentAddress = snapshot.LastAddress;
         SetField(ref _showPopupOnConnect, snapshot.ShowPopupOnConnect, nameof(ShowPopupOnConnect));
-        SetField(ref _autoReconnect, false, nameof(AutoReconnect));
-        _ble.AutoReconnect = false;
+        SetField(ref _autoReconnect, snapshot.AutoReconnect, nameof(AutoReconnect));
+        _ble.AutoReconnect = snapshot.AutoReconnect;
         SetField(ref _autoPlay, snapshot.AutoPlay, nameof(AutoPlay));
         SetField(ref _autoPause, snapshot.AutoPause, nameof(AutoPause));
         SetField(ref _defaultVolume, snapshot.DefaultVolume, nameof(DefaultVolume));
@@ -690,6 +694,7 @@ public sealed class AppStateViewModel : INotifyPropertyChanged
             ncType: _ncType,
             noiseAdaptive: _autoAmbientEnabled);
         Send(msg);
+        Verify("降噪", Table1.BuildGetNcAsmParam(_ncType));
     }
 
     public void SelectEqPreset(EqPresetId preset)
@@ -700,20 +705,23 @@ public sealed class AppStateViewModel : INotifyPropertyChanged
             : null;
         Send(Table1.BuildSetEqPreset(preset, _eqType, steps));
         // 与 parity-checklist §1.1 一致：下发预设后立即回读一次 EQ 参数同步
-        Send(Table1.BuildGetEqEbbParam(_eqType));
+        Verify("均衡器", Table1.BuildGetEqEbbParam(_eqType));
     }
 
     public void ApplyCustomEqBands(IReadOnlyList<int> steps)
     {
+        if (!Ready("均衡器") || steps.Count != EqBandCount || steps.Any(x => x < 0 || x > EqRawMax)) return;
         _eqBandSteps = steps.ToArray();
         SelectedEqPreset = EqPresetId.Custom;
         Send(Table1.BuildSetEqPreset(EqPresetId.Custom, _eqType, _eqBandSteps));
+        Verify("均衡器", Table1.BuildGetEqEbbParam(_eqType));
     }
 
     public void SetDsee(bool enabled)
     {
         DseeEnabled = enabled;
         Send(Table1.BuildSetUpscaling(enabled, _upscalingInq));
+        Verify("DSEE", Table1.BuildGetUpscaling(_upscalingInq));
     }
 
     public void SetSoundQualityPriority(bool priority)
@@ -723,6 +731,7 @@ public sealed class AppStateViewModel : INotifyPropertyChanged
             ? ConnectionQualityMode.SoundQualityPrior
             : ConnectionQualityMode.ConnectionQualityPrior;
         Send(Table1.BuildSetConnectionQuality(mode));
+        Verify("连接质量", Table1.BuildGetConnectionQuality());
     }
 
     // ── Page 02 业务下发 ──────────────────────────────────────────────────────
@@ -731,15 +740,19 @@ public sealed class AppStateViewModel : INotifyPropertyChanged
     {
         SpeakToChatEnabled = enabled;
         Send(Table1.BuildSetSpeakToChatEnabled(enabled));
+        Verify("智能免摘", Table1.BuildGetSpeakToChatParam());
     }
 
     public void SetMultipoint(bool enabled)
     {
+        if (!_multipointSlot.HasValue || !Ready("多点")) return;
         MultipointEnabled = enabled;
         // 与 parity-checklist §1.2 一致：仅当已协商出 _multipointSlot 才下发
         if (_multipointSlot.HasValue)
         {
             Send(Table1.BuildSetGeneralSetting(_multipointSlot.Value, enabled));
+            Verify("多点", Table1.BuildGetGeneralSettingParam(_multipointSlot.Value));
+            Send(Table2.GetDevices());
         }
     }
 
@@ -774,6 +787,7 @@ public sealed class AppStateViewModel : INotifyPropertyChanged
         int clamped = Math.Clamp(volume, 0, 100);
         HeadphoneVolume = clamped;
         Send(Table1.BuildSetPlaybackVolume(clamped));
+        Verify("音量", Table1.BuildGetPlaybackParam(PlayInquiredType.MusicVolume));
     }
 
     public void SendPlaybackControl(PlaybackControl control) =>
@@ -833,6 +847,7 @@ public sealed class AppStateViewModel : INotifyPropertyChanged
         Send(Table1.BuildGetUpscaling(_upscalingInq));
         Send(Table1.BuildGetConnectionQuality());
         Send(Table1.BuildGetSpeakToChatParam());
+        Send(Table2.GetDevices());
 
         Send(Table1.BuildGetAutoPowerOff(0x05));
         Send(Table1.BuildGetPlaybackParam(PlayInquiredType.MusicVolume));
@@ -882,7 +897,7 @@ public sealed class AppStateViewModel : INotifyPropertyChanged
 
         if (_defaultVolume > 0)
         {
-            Send(Table1.BuildSetPlaybackVolume(_defaultVolume));
+            SetHeadphoneVolume(_defaultVolume);
         }
 
         if (_showPopupOnConnect)
@@ -941,13 +956,14 @@ public sealed class AppStateViewModel : INotifyPropertyChanged
     private void OnBlePayloadReceived(object? sender, byte[] tandemBytes)
     {
         TandemResponse response = Table1.Parse(tandemBytes);
-        RunOnUi(() => HandleResponse(response));
+        RunOnUi(() => { if (IsConnected) HandleResponse(response); });
     }
 
     // ── 协议响应分发（parity-checklist §1 & §2 逐条对齐） ─────────────────────
 
     private void HandleResponse(TandemResponse response)
     {
+        RecordReply(response);
         switch (response)
         {
             case CapabilityInfoResponse cap:
@@ -998,7 +1014,7 @@ public sealed class AppStateViewModel : INotifyPropertyChanged
                     && bat.Levels.Count > 0 && bat.Levels[0].HasValue)
                 {
                     int pct = bat.Levels[0]!.Value;
-                    if (pct > 0)
+                    if (pct >= 0 && pct <= 100)
                     {
                         BatteryPercent = pct;
                         if (pct <= _lowBatteryThreshold && !_lowBatteryNotified)
@@ -1150,7 +1166,7 @@ public sealed class AppStateViewModel : INotifyPropertyChanged
 
                 break;
 
-            case AutoPowerOffResponse apo:
+            case AutoPowerOffResponse apo when apo.InquiredType == 0x05:
                 if (apo.Values.Count > 0)
                 {
                     byte val = apo.Values[0];

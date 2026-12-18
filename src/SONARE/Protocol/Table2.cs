@@ -26,6 +26,8 @@ public sealed record PeripheralDevicesResponse(
 /// </summary>
 public static class Table2
 {
+    public static byte[] GetDevices() => [0x0F, 0x36, 0x00];
+
     public const byte PeriRetCapability = 0x31;
     public const byte PeriRetStatus = 0x33;
     public const byte PeriNtfyStatus = 0x35;
@@ -118,6 +120,7 @@ public static class Table2
                 IsConnected: order > 0));
         }
 
+        if (devices.Count != count) return null;
         byte holder = idx < payload.Length ? payload[idx] : (byte)0;
         return new PeripheralDevicesResponse(devices, holder, raw.ToArray());
     }

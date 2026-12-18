@@ -7,3 +7,7 @@ The upstream [protocol attribution](https://github.com/ihpwhath/SonyPodsWin/blob
 Both upstream projects are credited under GPLv3. SONARE modifications by proteus-24, 2026-12-17, are detailed in [CHANGELOG.md](CHANGELOG.md). This work is distributed under the [GNU General Public License version 3](LICENSE), without warranty.
 
 The self-contained build includes Microsoft runtime components subject to their own notices. See the [pinned dependencies](src/SONARE/packages.lock.json), [.NET runtime notices](https://github.com/dotnet/runtime/blob/v8.0.0/THIRD-PARTY-NOTICES.TXT), and [Windows App SDK](https://github.com/microsoft/WindowsAppSDK). Sony product names are used only to describe interoperability.
+
+## Protocol reference
+
+[PrathameshSujgure/xm6-control](https://github.com/PrathameshSujgure/xm6-control) was consulted for WH-1000XM6 Speak-to-Chat command parameters. Verified by device readback.

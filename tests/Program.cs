@@ -1,5 +1,6 @@
 using SonyPodsWin.Protocol;
-void Check(bool ok){if(!ok)throw new Exception();}
+int count = 0;
+void Check(bool ok){count++; if(!ok)throw new Exception($"Check {count} failed");}
 Check(Convert.ToHexString(Table1.SetBgm(true,2))=="0EE8090002");
 Check(Convert.ToHexString(Table1.SetBgm(false,1))=="0EE8090101");
 Check(Convert.ToHexString(Table1.BuildSetCinemaMode(true))=="0EE80400");
@@ -11,4 +12,24 @@ Check(Table1.Parse([14,227,4,0]) is ListeningReply{Active:true,Status:true});
 Check(Table1.Parse([14,227,4]) is not ListeningReply);
 var bytes = Enumerable.Range(0,256).Select(i=>(byte)i).ToArray();
 Check(SonyTandemFraming.Unescape(SonyTandemFraming.Escape(bytes)).SequenceEqual(bytes));
-Console.WriteLine("10 protocol checks passed");
+TandemResponse Parse(string hex) => Table1.Parse(Convert.FromHexString(hex));
+Check(Parse("0E23002D00") is BatteryResponse b && b.Levels[0]==45);
+Check(Parse("0E130202") is AudioCodecResponse c && c.Codec.GetLabel()=="AAC");
+Check(Parse("0EA7200D") is PlaybackVolumeResponse { Volume: 13 });
+Check(Parse("0E5B040A01001F01003F01007D0100FA0101F40103E80107D0010FA0011F40013E80") is EqExtendedInfoResponse { BandCount: 10 });
+Check(Parse("0E5704A00A090A0908070608090A09") is EqEbbResponse eq && eq.BandSteps.SequenceEqual(new byte[]{9,10,9,8,7,6,8,9,10,9}));
+Check(Parse("0E5704A00A090A09") is EqEbbResponse { BandSteps.Count: 0 });
+Check(Parse("0EE70101") is UpscalingParamResponse { Enabled:true });
+Check(Parse("0EE70100") is UpscalingParamResponse { Enabled:false });
+Check(Parse("0E6719010101000A0000") is NoiseControlResponse { AmbientLevel:10 });
+Check(Parse("0EE7090001") is ListeningReply { Room:1, Active:true });
+Check(Parse("0ED7D20000") is GeneralSettingParamResponse { Slot:0xD2, Enabled:true });
+Check(Parse("0E27051000") is AutoPowerOffResponse { InquiredType:5 });
+Check(Parse("0EF70100") is not SpeakToChatResponse);
+Check(Parse("0EF7020101") is not SpeakToChatResponse);
+Check(Parse("0EF70C0101") is SpeakToChatResponse { Enabled:false });
+Check(Parse("0EF70C0001") is SpeakToChatResponse { Enabled:true });
+Check(Convert.ToHexString(Table1.BuildGetSpeakToChatParam())=="0EF60C");
+Check(Convert.ToHexString(Table1.BuildSetSpeakToChatEnabled(true))=="0EF80C0001");
+Check(Convert.ToHexString(Table1.BuildSetSpeakToChatEnabled(false))=="0EF80C0101");
+Console.WriteLine($"{count} protocol checks passed");

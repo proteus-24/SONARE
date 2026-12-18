@@ -55,10 +55,10 @@ public sealed class SettingsService
                 LastName: string.IsNullOrWhiteSpace(dto.LastName) ? "WH-1000XM6" : dto.LastName,
                 LastAddress: string.IsNullOrWhiteSpace(dto.LastAddress) ? null : dto.LastAddress,
                 ShowPopupOnConnect: dto.ShowPopupOnConnect ?? true,
-                AutoReconnect: false,
+                AutoReconnect: dto.AutoReconnect ?? false,
                 AutoPlay: dto.AutoPlay ?? false,
                 AutoPause: dto.AutoPause ?? true,
-                DefaultVolume: dto.DefaultVolume ?? 54,
+                DefaultVolume: Math.Clamp(dto.DefaultVolume ?? 0, 0, 100),
                 LowBatteryThreshold: Math.Clamp(dto.LowBatteryThreshold ?? 30, 5, 50));
         }
         catch

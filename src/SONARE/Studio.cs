@@ -123,6 +123,7 @@ public sealed partial class MainWindow
         }
         catch(Exception ex) when(ex is System.IO.IOException or UnauthorizedAccessException) { }
         Pages.SizeChanged+=(_,_)=>ArrangePages();
+        SyncRetry.Click+=(_,_)=>S.RefreshDevice();
         Root.Loaded+=(_,_)=>ArrangePages();
         Choices(Nav,["概览","声场","音质","设置"],()=>page,Navigate,nav:true);
         for(int i=0;i<4;i++)
@@ -224,6 +225,7 @@ public sealed partial class MainWindow
             Media.Children.Add(button);
         }
         Track.Text="暂无播放";
+        SyncRetry.Click+=(_,_)=>S.RefreshDevice();
         Root.Loaded+=(_,_)=>{Refresh();ReadMedia();};
         Root.ActualThemeChanged+=(_,_)=>DispatcherQueue.TryEnqueue(Refresh);
         LoadBands();
@@ -406,7 +408,22 @@ public sealed partial class MainWindow
             if(!pending.ContainsKey("volume"))Volume.Value=S.HeadphoneVolume;
             VolumeText.Text=online?Volume.Value.ToString("0"):"—";
             if(!pending.ContainsKey("ambient"))Ambient.Value=Math.Clamp(S.AmbientLevel,1,20);
-            Ambient.IsEnabled=FocusVoice.IsEnabled=online&&S.NoiseControlMode==noise[1];
+            Enable(Left3,S.Ready("均衡器"));
+            Enable(StudioBank,S.Ready("均衡器"));
+            Enable(NativePreset,S.Ready("均衡器"));
+            Enable(Recall,S.Ready("均衡器"));
+            Enable(Audio,S.Ready("音量"));
+            Enable(NoiseControls,S.Ready("降噪"));
+            Enable(AncHome,S.Ready("降噪"));
+            Ambient.IsEnabled=S.Ready("降噪")&&S.NoiseControlMode==noise[1];
+            FocusVoice.IsEnabled=Ambient.IsEnabled&&S.Ready("语音");
+            Adaptive.IsEnabled=S.Ready("降噪")&&S.Ready("自适应");
+            Dsee.IsEnabled=S.Ready("DSEE");
+            Chat.IsEnabled=S.Ready("智能免摘");
+            Multi.IsEnabled=S.Ready("多点");
+            Enable(Quality,S.Ready("连接质量"));
+            SyncRetry.Visibility=Show(online);
+            SyncRetry.Content=S.RetryLabel==""?"刷新设备状态":S.RetryLabel+" 回读超时 · 点击重试";
             DrawRing();
             RoomHome.Visibility=Rooms.Visibility=Show(online&&S.Mode==1);
             Status.Content=!available?"当前不可用":waiting?"等待耳机响应…":failed?"切换失败 · 点击重试":"已同步";
@@ -560,7 +577,7 @@ public sealed partial class MainWindow
                 Listen(entry.Mode,entry.Room);
             };
             redraw.Add(()=>{
-                button.IsEnabled=!waiting&&Available(entry.Mode);
+                button.IsEnabled=S.Ready("降噪")&&!waiting&&Available(entry.Mode);
                 bool on=S.IsConnected&&S.NoiseControlMode==noise[entry.Noise]&&S.Mode==entry.Mode&&(entry.Mode!=1||S.Room==entry.Room);
                 button.Foreground=BrushFor(on?"SonaInkPrimaryBrush":"SonaInkSecondaryBrush");
                 button.Background=on?BrushFor("SonaSurfaceActiveBrush"):new SolidColorBrush(Microsoft.UI.Colors.Transparent);

@@ -861,6 +861,12 @@ public sealed class BleService : IAsyncDisposable
         }
     }
 
+    public void CheckAfterResume()
+    {
+        if (_state == BleConnectionState.Connected && !IsConnected)
+            HandleUnexpectedDisconnect("Disconnected during sleep");
+    }
+
     private void HandleUnexpectedDisconnect(string reason)
     {
         if (_closed || Interlocked.CompareExchange(ref _disconnectSignaled, 1, 0) != 0)
@@ -889,9 +895,9 @@ public sealed class BleService : IAsyncDisposable
         _reconnectCts = cts;
         SetState(BleConnectionState.Reconnecting);
 
+        CancellationToken ct = cts.Token;
         _reconnectTask = Task.Run(async () =>
         {
-            CancellationToken ct = cts.Token;
             while (!ct.IsCancellationRequested && !_manualDisconnect && AutoReconnect)
             {
                 try
@@ -902,7 +908,7 @@ public sealed class BleService : IAsyncDisposable
                     await _lifecycleLock.WaitAsync(ct);
                     try
                     {
-                        if (ct.IsCancellationRequested || _manualDisconnect)
+                        if (ct.IsCancellationRequested || _manualDisconnect || !AutoReconnect)
                         {
                             return;
                         }
@@ -917,7 +923,7 @@ public sealed class BleService : IAsyncDisposable
                         _lifecycleLock.Release();
                     }
                 }
-                catch (OperationCanceledException)
+                catch (OperationCanceledException) when (ct.IsCancellationRequested)
                 {
                     return;
                 }

@@ -186,11 +186,8 @@ public static class Table1
     public const byte UpscalingAuto = 0x01;
 
     // System constants
-    // 注意：此处严格照搬 v2_table1.py 原值（0x01 / 0x02 / 0x04）；
-    // protocol-notes.md §4.10 记载的上游 SonyTandemEnums.kt 为 0x02 / 0x0C / 0x06，
-    // 移植按 Python 源码为唯一事实标准保持不变。
-    public const byte SysSmartTalkingType1 = 0x01;
-    public const byte SysSmartTalkingType2 = 0x02;
+    // XM6 returns unrelated parameters for 0x01 and 0x02.
+    public const byte SysSmartTalkingXm6 = 0x0C;
     public const byte SysWearingStatusDetector = 0x04;
 
     private static readonly Encoding Utf8Ignore = new UTF8Encoding(
@@ -413,15 +410,14 @@ public static class Table1
     public static byte[] BuildSetCinemaMode(bool enabled) =>
         Msg(AudioSetParam, new byte[] { AudioInqUpmixCinema, enabled ? (byte)0x00 : (byte)0x01 });
 
-    public static byte[] BuildGetSpeakToChatStatus(byte sysType = SysSmartTalkingType1) =>
+    public static byte[] BuildGetSpeakToChatStatus(byte sysType = SysSmartTalkingXm6) =>
         Msg(SystemGetStatus, new byte[] { sysType });
 
-    public static byte[] BuildGetSpeakToChatParam(byte sysType = SysSmartTalkingType1) =>
+    public static byte[] BuildGetSpeakToChatParam(byte sysType = SysSmartTalkingXm6) =>
         Msg(SystemGetParam, new byte[] { sysType });
 
-    // 注意：v2_table1.py 末字节固定为 0x00（protocol-notes.md §4.10 记载为 0x01），按 Python 源码保留。
-    public static byte[] BuildSetSpeakToChatEnabled(bool enabled, byte sysType = SysSmartTalkingType1) =>
-        Msg(SystemSetParam, new byte[] { sysType, enabled ? (byte)0x00 : (byte)0x01, 0x00 });
+    public static byte[] BuildSetSpeakToChatEnabled(bool enabled, byte sysType = SysSmartTalkingXm6) =>
+        Msg(SystemSetParam, new byte[] { sysType, enabled ? (byte)0x00 : (byte)0x01, 0x01 });
 
     public static byte[] BuildGetWearingStatus() =>
         Msg(SystemGetParam, new byte[] { SysWearingStatusDetector });
@@ -742,7 +738,7 @@ public static class Table1
 
         if ((cmd == SystemRetParam || cmd == SystemNtfyParam) && payload.Length >= 2)
         {
-            if (payload[0] == SysSmartTalkingType1 || payload[0] == SysSmartTalkingType2)
+            if (payload[0] == SysSmartTalkingXm6 && payload[1] <= 1)
             {
                 return new SpeakToChatResponse(payload[1] == 0x00, payload[0], rawCopy);
             }
@@ -906,7 +902,7 @@ public static class Table1
             if (payload.Length >= 3)
             {
                 int count = payload[2];
-                int avail = Math.Max(0, Math.Min(count, payload.Length - 3));
+                int avail = count <= payload.Length - 3 ? count : 0;
                 bandSteps = payload.Slice(3, avail).ToArray();
             }
         }

@@ -253,7 +253,7 @@
                                 <TextBlock Text="自适应环境声" VerticalAlignment="Center"/>
                                 <ToggleSwitch x:Name="Adaptive" HorizontalAlignment="Right" AutomationProperties.Name="自适应环境声"/>
                             </Grid>
-                            <TextBlock FontSize="12" Foreground="{ThemeResource SonaInkSecondaryBrush}" TextWrapping="Wrap" Text="自适应环境声灵敏度　·　当前不可用"/>
+                            <TextBlock FontSize="12" Foreground="{ThemeResource SonaInkSecondaryBrush}" TextWrapping="Wrap" Text="自适应环境声灵敏度　·　尚未适配"/>
                         </StackPanel>
                         </StackPanel>
                         <StackPanel Grid.Row="1" Grid.ColumnSpan="2" x:Name="Right1" Spacing="12" BorderBrush="{ThemeResource SonaHairlineBrush}" VerticalAlignment="Top">
@@ -403,8 +403,8 @@
                                 <TextBlock Text="启用智能免摘" VerticalAlignment="Center"/>
                                 <ToggleSwitch x:Name="Chat" HorizontalAlignment="Right" AutomationProperties.Name="启用智能免摘"/>
                             </Grid>
-                            <TextBlock FontSize="12" Foreground="{ThemeResource SonaInkSecondaryBrush}" TextWrapping="Wrap" Text="语音检测灵敏度　·　当前不可用"/>
-                            <TextBlock FontSize="12" Foreground="{ThemeResource SonaInkSecondaryBrush}" TextWrapping="Wrap" Text="对话结束后恢复　·　当前不可用"/>
+                            <TextBlock FontSize="12" Foreground="{ThemeResource SonaInkSecondaryBrush}" TextWrapping="Wrap" Text="语音检测灵敏度　·　尚未适配"/>
+                            <TextBlock FontSize="12" Foreground="{ThemeResource SonaInkSecondaryBrush}" TextWrapping="Wrap" Text="对话结束后恢复　·　尚未适配"/>
                             <TextBlock Text="多点双设备连接" CharacterSpacing="120" FontSize="11" Foreground="{ThemeResource SonaInkTertiaryBrush}" Margin="0,12,0,0"/>
                             <Grid BorderBrush="{ThemeResource SonaHairlineBrush}" BorderThickness="0,0,0,1" Padding="0,7">
                                 <TextBlock Text="同时连接两台设备" VerticalAlignment="Center"/>
@@ -414,6 +414,7 @@
                             <ItemsControl x:Name="Paired"/>
                             <TextBlock Text="电源与自动关机" CharacterSpacing="120" FontSize="11" Foreground="{ThemeResource SonaInkTertiaryBrush}" Margin="0,20,0,0"/>
                             <TextBlock x:Name="PowerPolicy" TextWrapping="Wrap"/>
+                            <Button x:Name="SyncRetry" Style="{StaticResource Ghost}" HorizontalAlignment="Left"/>
                             <Button x:Name="Power" Style="{StaticResource Ghost}" Content="关闭耳机电源"/>
                         </StackPanel>
                         <StackPanel Grid.Row="2" Grid.ColumnSpan="2" x:Name="Right4" Spacing="7" BorderBrush="{ThemeResource SonaHairlineBrush}" VerticalAlignment="Top">
@@ -456,7 +457,7 @@
                             </StackPanel>
                             <ListView x:Name="ConsoleList" Height="200" FontFamily="Cascadia Mono" FontSize="11.5" DisplayMemberPath="FormattedLine" ScrollViewer.HorizontalScrollBarVisibility="Auto" ScrollViewer.HorizontalScrollMode="Enabled"/>
                             </StackPanel>
-                            <TextBlock Text="关于 SONARE · 0.1.0 Beta" CharacterSpacing="120" FontSize="11" Foreground="{ThemeResource SonaInkTertiaryBrush}" Margin="0,8,0,0"/>
+                            <TextBlock Text="关于 SONARE · 0.1.1 Beta" CharacterSpacing="120" FontSize="11" Foreground="{ThemeResource SonaInkTertiaryBrush}" Margin="0,8,0,0"/>
                             <TextBlock FontSize="12" Foreground="{ThemeResource SonaInkSecondaryBrush}" TextWrapping="Wrap" Text="面向 Windows 的第三方索尼耳机控制应用，基于 WinUI 3 与 .NET 8 构建。"/>
                             <TextBlock FontSize="12" Foreground="{ThemeResource SonaInkSecondaryBrush}" TextWrapping="Wrap" Text="基于 SonyPodsWin 与 SonyPods · GPLv3 · 非 Sony 官方应用"/>
                             <TextBlock x:Name="Firmware"/>

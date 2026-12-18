@@ -143,6 +143,8 @@ public sealed partial class MainWindow : Window
         IntPtr wParam,
         IntPtr lParam)
     {
+        if (uMsg == 0x0218 && wParam.ToInt64() == 18) // PBT_APMRESUMEAUTOMATIC
+            DispatcherQueue.TryEnqueue(async () => { await Task.Delay(1500); S.ResumeDevice(); });
         if (uMsg == WmGetMinMaxInfo && lParam != IntPtr.Zero)
         {
             IntPtr result = CallWindowProcW(_origWndProc, hWnd, uMsg, wParam, lParam);

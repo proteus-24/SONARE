@@ -4,7 +4,7 @@
 
 A Windows desktop companion for Sony headphones, focused on the WH-1000XM6. Change noise control, listening space and EQ without reaching for your phone.
 
-**[Download the Windows x64 beta](https://github.com/proteus-24/SONARE/releases/tag/v0.1.0-beta)** · [简体中文](README.zh-CN.md) · [Device support](docs/compatibility.md) · [Build](#build)
+**[Download the Windows x64 beta](https://github.com/proteus-24/SONARE/releases/tag/v0.1.1-beta)** · [简体中文](README.zh-CN.md) · [Device support](docs/compatibility.md) · [Build](#build)
 
 Native WinUI 3 · .NET 8 · Simplified Chinese interface · GPLv3
 
@@ -14,7 +14,7 @@ Native WinUI 3 · .NET 8 · Simplified Chinese interface · GPLv3
 
 1. Download **SONARE.exe** and **SHA256SUMS.txt** from the same release. This unsigned, self-contained x64 build requires no separate .NET installation. Compare the output of `Get-FileHash .\SONARE.exe -Algorithm SHA256` with the checksum.
 2. Pair your headphones in Windows Bluetooth settings. Exit other headphone control apps, including any previous SONARE tray instance.
-3. **Before connecting**, check 设置 → 连接后默认音量. The inherited default is **54%** on a fresh profile. Set it to **0** to leave the current volume unchanged. Review any preferences inherited from SonyPodsWin.
+3. **Before connecting**, check 设置 → 连接后默认音量. New profiles default to **0**. Upgrades retain saved values, including **54%**. Set it to **0** to leave the current volume unchanged. Review any preferences inherited from SonyPodsWin.
 4. Open 概览 and choose 连接. Use the three-dot button to scan and select a device. Closing the window may minimize to the system tray. Choose 退出 SONARE to quit.
 
 ## Four views
