@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="354" viewBox="0 0 1200 354" role="img" aria-labelledby="title">
+  <title id="title">SONARE — Headphone control for Windows</title>
+  <defs>
+    <linearGradient id="studio" x2="0" y2="1">
+      <stop stop-color="#0e0f12"/><stop offset="1" stop-color="#090a0c"/>
+    </linearGradient>
+    <g id="ear">
+      <path d="M62 254A66 66 0 0 0 62 346" opacity=".42"/>
+      <path d="M46 240A84 84 0 0 0 46 360" opacity=".22"/>
+      <rect x="94" y="216" width="20" height="10" rx="2" opacity=".6"/>
+      <path d="M101 226V258M107 226V254" opacity=".65"/>
+      <g transform="translate(132 304) rotate(-12)">
+        <path d="M-38-52C-48-24-48 24-38 52Q-27 76-4 72V-72Q-27-76-38-52Z" fill="#1e1f22"/>
+        <path d="M-24-64Q-41 0-24 64" opacity=".4"/>
+        <rect x="-35" y="-12" width="4" height="16" rx="2" fill="#f2f1ee" stroke="none"/>
+        <rect x="-4" y="-76" width="38" height="152" rx="19" fill="#151619"/>
+        <rect x="7" y="-58" width="18" height="116" rx="9" fill="#090a0c" stroke-opacity=".35"/>
+        <path d="M16-44V44" stroke-dasharray="2 4" opacity=".25"/>
+      </g>
+    </g>
+  </defs>
+  <rect width="1200" height="354" fill="url(#studio)"/>
+  <g fill="#f2f1ee" font-family="Segoe UI,Arial,sans-serif">
+    <text x="80" y="87" font-size="17" letter-spacing="4" opacity=".68">WH-1000XM6</text>
+    <g transform="translate(82 133)" stroke="#f2f1ee" stroke-width="6" fill="none">
+      <path d="M54 11C40-5 3-3 3 18C3 44 55 31 55 57C55 81 14 81 0 63"/>
+      <circle cx="130" cy="38" r="37"/>
+      <path d="M211 76V0L271 76V0M312 76L344 0H347L379 76M322 53H369M421 76V1H451C486 1 486 43 451 43H421M449 43L476 76M572 1H519V75H572M519 37H565"/>
+    </g>
+    <text x="80" y="277" font-size="27" letter-spacing=".6" opacity=".82">Headphone control for Windows</text>
+  </g>
+  <g transform="translate(756 -10) scale(.86)" fill="none" stroke="#deddd9" stroke-width="1.8">
+    <path d="M94 216C94 114 146 56 220 56S346 114 346 216H326C326 128 282 78 220 78S114 128 114 216Z" fill="#1e1f22"/>
+    <path d="M122 184C128 118 166 72 220 72S312 118 318 184M178 63Q220 55 262 63" opacity=".45"/>
+    <use href="#ear"/><use href="#ear" transform="translate(440 0) scale(-1 1)"/>
+  </g>
+</svg>
